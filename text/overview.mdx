@@ -1,0 +1,82 @@
+---
+title: "Text cleaning API: all 16 Recast classes"
+description: "Reference overview of Swachhdata's 16 Recast classes for text preprocessing — URLs, HTML, emoji, stopwords, numbers, stemming, and more."
+---
+
+The `swachhdata.text` module provides 16 specialised `Recast` classes for cleaning and preprocessing raw text data. Each class targets a specific type of noise or transformation — from stripping HTML tags and URLs to stemming words and tokenising sentences. All classes share a consistent two-step API, making it straightforward to build reusable preprocessing pipelines.
+
+## Classes by category
+
+| Category | Classes |
+|---|---|
+| HTML / Encoding | `htmlRecast`, `EscapeSequencesRecast` |
+| Social / Web | `urlRecast`, `MentionsRecast`, `HashtagsRecast`, `EmojiRecast` |
+| Linguistic | `ContractionsRecast`, `CaseRecast`, `StopWordsRecast`, `ShortWordsRecast` |
+| Numeric / Character | `NumbersRecast`, `AlphabetRecast`, `PunctuationsRecast` |
+| NLP | `StemmingRecast`, `LemmatizationRecast`, `TokenisationRecast` |
+
+## The Recast API
+
+Every class follows the same two-step pattern: call `setup()` to load the input text, then call `recast()` to apply the transformation. You can also combine both steps into a single call with `setup_recast()`.
+
+```python
+import swachhdata.text as sdt
+
+# Two-step
+rec = sdt.urlRecast(process='remove')
+rec.setup(text)
+result = rec.recast()
+
+# Combined
+result = rec.setup_recast(text)
+```
+
+`setup()` accepts a plain string, a list of strings, or a `pandas.Series`.
+
+## The `process` parameter
+
+Most classes accept a `process` parameter that controls what the class does with the matched content. Not every class supports every mode — refer to the individual class documentation for details.
+
+| Value | Behaviour |
+|---|---|
+| `'remove'` | Deletes matched content from the text. |
+| `'replace'` | Substitutes matched content with a human-readable form (e.g., numbers → words, emojis → names). |
+| `'extract'` | Returns matched content as a list; the original text is unchanged. |
+| `'extract_remove'` | Returns both the cleaned text and a list of extracted matches. |
+| `'extract_replace'` | Returns both the replaced text and a list of extracted matches. |
+
+## The `verbose` parameter
+
+All classes accept a `verbose` parameter that controls the tqdm progress bar:
+
+| Value | Behaviour |
+|---|---|
+| `0` | No progress bar (default). |
+| `1` | Shows progress bar, leaves it after completion. |
+| `-1` | Shows progress bar, removes it after completion. |
+
+## Pages in this section
+
+<CardGroup cols={2}>
+  <Card title="URL and HTML cleaning" icon="link" href="/text/url-html">
+    Remove or extract URLs with `urlRecast` and strip HTML tags with `htmlRecast`.
+  </Card>
+  <Card title="Mentions and hashtags" icon="at" href="/text/mentions-hashtags">
+    Remove or extract `@mentions` and `#hashtags` with `MentionsRecast` and `HashtagsRecast`.
+  </Card>
+  <Card title="Case formatting and contractions" icon="font" href="/text/case-contractions">
+    Normalise text case with `CaseRecast` and expand contractions with `ContractionsRecast`.
+  </Card>
+  <Card title="Stopwords and short words" icon="filter" href="/text/stopwords-shortwords">
+    Filter stopwords with `StopWordsRecast` and remove short words with `ShortWordsRecast`.
+  </Card>
+  <Card title="Numbers, alphabets, and punctuations" icon="hashtag" href="/text/numbers-alphabets-punctuations">
+    Handle numeric content, non-alphabetic characters, and punctuation.
+  </Card>
+  <Card title="Emoji handling" icon="face-smile" href="/text/emoji">
+    Remove, replace, or extract emojis with `EmojiRecast`.
+  </Card>
+  <Card title="Stemming, lemmatization, and tokenisation" icon="spell-check" href="/text/stemming-lemmatization-tokenisation">
+    Reduce words to roots and split text into tokens using NLTK or SpaCy.
+  </Card>
+</CardGroup>

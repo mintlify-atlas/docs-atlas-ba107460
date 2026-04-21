@@ -1,0 +1,127 @@
+---
+title: "urlRecast and htmlRecast: URL and HTML cleaning"
+description: "Remove or extract URLs with urlRecast — supports HTTP, HTTPS, IPv4, IPv6, and bare domains. Strip HTML tags and entities with htmlRecast."
+---
+
+`urlRecast` and `htmlRecast` handle web-specific noise in text data. `urlRecast` targets hyperlinks in a wide range of formats and can remove or extract them. `htmlRecast` uses BeautifulSoup with the `lxml` parser to strip all HTML tags and decode HTML entities, returning plain text.
+
+---
+
+## urlRecast
+
+`urlRecast` removes or extracts URLs from text using a compiled regular expression. It supports the full range of URL formats encountered in practice.
+
+**Supported URL formats:**
+
+- HTTP and HTTPS addresses: `http://www.website.com`, `https://www.website.com`
+- Bare `www` addresses: `www.website.com`
+- Domain-only: `website.com`
+- Paths and file extensions: `www.website.gov.in/website.html`
+- IPv4 addresses: `http://192.168.1.1/website.jpg`, `192.168.1.1/website.jpg`
+- Custom ports: `www.website.com:8080/website.jpg`
+- IPv6 addresses: `2001:0db8:0000:85a3:0000:0000:ac1f:8001/website.jpg`
+
+### Parameters
+
+<ParamField path="process" type="string" default="remove">
+  Controls what is done with matched URLs. Accepted values: `'remove'`, `'extract'`, `'extract_remove'`.
+</ParamField>
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+### Attributes
+
+| Attribute | Type | Description |
+|---|---|---|
+| `get_regex_` | string | The regular expression being used internally. |
+| `url_` | list of strings | URLs extracted during the last `recast()` call. Populated when `process` is `'extract'` or `'extract_remove'`. |
+
+### Examples
+
+<Tabs>
+  <Tab title="remove">
+    ```python
+    from swachhdata.text import urlRecast
+
+    text = 'You can have a look at our catalogue at www.samplewebsite.com in the services tab'
+    url = urlRecast(process='remove')
+    url.setup(text)
+    url.recast()
+    # 'You can have a look at our catalogue at  in the services tab'
+
+    # Combined call
+    url.setup_recast(text)
+    # 'You can have a look at our catalogue at  in the services tab'
+    ```
+  </Tab>
+  <Tab title="extract">
+    ```python
+    from swachhdata.text import urlRecast
+
+    text = 'You can have a look at our catalogue at www.samplewebsite.com in the services tab'
+    url = urlRecast(process='extract')
+    url.setup(text)
+    url.recast()
+    # ['www.samplewebsite.com']
+
+    # Combined call
+    url.setup_recast(text)
+    # ['www.samplewebsite.com']
+    ```
+  </Tab>
+  <Tab title="extract_remove">
+    ```python
+    from swachhdata.text import urlRecast
+
+    text = 'You can have a look at our catalogue at www.samplewebsite.com in the services tab'
+    url = urlRecast(process='extract_remove')
+    url.setup(text)
+    url.recast()
+    # 'You can have a look at our catalogue at  in the services tab'
+    # ['www.samplewebsite.com']
+
+    # Combined call
+    url.setup_recast(text)
+    # 'You can have a look at our catalogue at  in the services tab'
+    # ['www.samplewebsite.com']
+    ```
+
+    <Note>
+      When using `'extract_remove'`, `recast()` returns a tuple: `(cleaned_text, url_list)`. The extracted URLs are also stored in `rec.urls`.
+    </Note>
+  </Tab>
+</Tabs>
+
+---
+
+## htmlRecast
+
+`htmlRecast` strips all HTML tags from text by parsing it with BeautifulSoup's `lxml` backend. It also decodes HTML entities (e.g., `&amp;` → `&`) before parsing, so the output is clean plain text.
+
+### Parameters
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+### Example
+
+```python
+from swachhdata.text import htmlRecast
+
+text = '<a href="www.samplewebsite.com">Click Here</a> to have a look at the menu in the services tab'
+rec = htmlRecast()
+rec.setup(text)
+rec.recast()
+# 'Click Here to have a look at the menu in the services tab'
+
+# Combined call
+rec.setup_recast(text)
+# 'Click Here to have a look at the menu in the services tab'
+```
+
+<Tip>
+  Run `htmlRecast` before `urlRecast` if your text contains HTML anchors with embedded URLs, so the tags are stripped first and the bare URL text is handled correctly.
+</Tip>

@@ -1,0 +1,49 @@
+---
+title: "Contributing to Swachhdata"
+description: "Learn how to contribute to Swachhdata — report bugs, suggest new Recast classes, and submit pull requests following the project's code conventions."
+---
+
+Swachhdata welcomes open-source contributions. Whether you want to report a bug, propose a new Recast class, or improve the documentation, your help is appreciated.
+
+## Ways to contribute
+
+- Report bugs by opening an issue on [GitHub](https://github.com/swachhdata/swachhdata/issues)
+- Suggest new Recast classes or features
+- Submit pull requests with bug fixes or new functionality
+- Improve documentation
+
+## Before submitting a pull request
+
+<Steps>
+  <Step title="Fork the repository on GitHub">
+    Navigate to the [Swachhdata repository](https://github.com/swachhdata/swachhdata) and click **Fork**.
+  </Step>
+  <Step title="Create a feature branch">
+    Create a branch from `main` with a descriptive name, for example `feature/url-recast` or `fix/stopwords-encoding`.
+  </Step>
+  <Step title="Make your changes and write tests">
+    Implement your changes and add tests covering the new or modified behavior. Test against all supported input types (string, list, Pandas Series, Pandas DataFrame, NumPy array).
+  </Step>
+  <Step title="Ensure your code follows the project's coding conventions">
+    Run a linter and review the code conventions section below before finalizing your changes.
+  </Step>
+  <Step title="Submit a pull request">
+    Open a pull request against `main` and describe what you changed and why.
+  </Step>
+</Steps>
+
+## Code conventions
+
+- Follow [PEP 8](https://peps.python.org/pep-0008/) style
+- New Recast classes should extend `BaseTextRecast` (from `swachhdata/text/base.py`)
+- Implement `setup()`, `recast()`, and `setup_recast()` methods
+- Add class-level docstrings with **Parameters**, **Attributes**, and **Examples** sections
+- Test against all supported input types
+
+## Reporting issues
+
+Open an issue at [https://github.com/swachhdata/swachhdata/issues](https://github.com/swachhdata/swachhdata/issues) with a clear description of the problem and steps to reproduce it.
+
+<Note>
+  Swachhdata is released under the MPL-2.0 license. By contributing, you agree that your contributions will be licensed under the same license.
+</Note>

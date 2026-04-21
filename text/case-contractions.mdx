@@ -1,0 +1,116 @@
+---
+title: "CaseRecast and ContractionsRecast reference"
+description: "Normalize text to lowercase, uppercase, or title case with CaseRecast. Expand English contractions like \"don't\" to full form with ContractionsRecast."
+---
+
+`CaseRecast` standardises the capitalisation of text to one of three formats. `ContractionsRecast` expands informal English contractions to their full forms using the `contractions` library. These two transformations are commonly applied early in a preprocessing pipeline to normalise text before further cleaning.
+
+---
+
+## CaseRecast
+
+`CaseRecast` applies a uniform case transformation to all input text. It is a lightweight wrapper around Python's built-in string methods.
+
+**Supported case formats:**
+
+| `process` value | Alias(es) | Result |
+|---|---|---|
+| `'lower'` | — | `all words in lowercase` |
+| `'upper'` | — | `ALL WORDS IN UPPERCASE` |
+| `'fupper'` | `'title'`, `'proper'` | `All Words In Title Case` |
+
+### Parameters
+
+<ParamField path="process" type="string" default="lower">
+  The case format to apply. Accepted values: `'lower'`, `'upper'`, `'fupper'` (aliases: `'title'`, `'proper'`).
+</ParamField>
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+### Examples
+
+<Tabs>
+  <Tab title="lower">
+    ```python
+    from swachhdata.text import CaseRecast
+
+    text = 'You can have a look at our catalogue in the services tab'
+    rec = CaseRecast(process='lower')
+    rec.setup(text)
+    rec.recast()
+    # 'you can have a look at our catalogue in the services tab'
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'you can have a look at our catalogue in the services tab'
+    ```
+  </Tab>
+  <Tab title="upper">
+    ```python
+    from swachhdata.text import CaseRecast
+
+    text = 'You can have a look at our catalogue in the services tab'
+    rec = CaseRecast(process='upper')
+    rec.setup(text)
+    rec.recast()
+    # 'YOU CAN HAVE A LOOK AT OUR CATALOGUE IN THE SERVICES TAB'
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'YOU CAN HAVE A LOOK AT OUR CATALOGUE IN THE SERVICES TAB'
+    ```
+  </Tab>
+  <Tab title="fupper">
+    ```python
+    from swachhdata.text import CaseRecast
+
+    text = 'You can have a look at our catalogue in the services tab'
+    rec = CaseRecast(process='fupper')
+    rec.setup(text)
+    rec.recast()
+    # 'You Can Have A Look At Our Catalogue In The Services Tab'
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'You Can Have A Look At Our Catalogue In The Services Tab'
+    ```
+
+    <Note>
+      `'fupper'` is equivalent to Python's `str.title()`. The aliases `'title'` and `'proper'` produce the same result.
+    </Note>
+  </Tab>
+</Tabs>
+
+---
+
+## ContractionsRecast
+
+`ContractionsRecast` expands English contractions to their full written form. It uses the [`contractions`](https://github.com/kootenpv/contractions) library internally and handles a wide range of informal contractions including possessives.
+
+### Parameters
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+### Example
+
+```python
+from swachhdata.text import ContractionsRecast
+
+text = "They're going to wildlife sanctuary, I guess Jon's going to be there too."
+rec = ContractionsRecast()
+rec.setup(text)
+rec.recast()
+# 'They are going to wildlife sanctuary, I guess Jon is going to be there too.'
+
+# Combined call
+rec.setup_recast(text)
+# 'They are going to wildlife sanctuary, I guess Jon is going to be there too.'
+```
+
+<Tip>
+  Apply `ContractionsRecast` before `StopWordsRecast` or `CaseRecast` so that contracted forms (e.g., `"don't"`) are expanded before stopword lists or case normalisation are applied.
+</Tip>

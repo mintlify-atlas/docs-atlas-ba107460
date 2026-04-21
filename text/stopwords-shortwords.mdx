@@ -1,0 +1,103 @@
+---
+title: "StopWordsRecast and ShortWordsRecast reference"
+description: "Remove stopwords using NLTK, SpaCy, or a custom word list with StopWordsRecast. Filter short tokens by minimum length with ShortWordsRecast."
+---
+
+`StopWordsRecast` removes common function words that carry little semantic content, using one of three well-known NLP libraries or a custom list you provide. `ShortWordsRecast` removes any word whose length falls at or below a configurable threshold — a simple but effective way to discard noise like stray characters or very short tokens.
+
+---
+
+## StopWordsRecast
+
+`StopWordsRecast` filters stopwords from text. The set of stopwords is determined by the `package` parameter.
+
+### Parameters
+
+<ParamField path="package" type="string" default="nltk">
+  The stopword list to use. Accepted values: `'nltk'`, `'spacy'`, `'gensim'`, `'custom'`.
+</ParamField>
+
+<ParamField path="stopwords" type="list">
+  A list of stopword strings to use when `package='custom'`. Required when using the custom package; ignored otherwise.
+</ParamField>
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+<Warning>
+  When `package='spacy'`, the SpaCy `en_core_web_sm` model must be installed:
+
+  ```bash
+  python -m spacy download en_core_web_sm
+  ```
+</Warning>
+
+### Examples
+
+**Using NLTK (default):**
+
+```python
+from swachhdata.text import StopWordsRecast
+
+text = 'You can have a look at our catalogue in the services tab'
+rec = StopWordsRecast(package='nltk')
+rec.setup(text)
+rec.recast()
+# 'You look catalogue services tab'
+
+# Combined call
+rec.setup_recast(text)
+# 'You look catalogue services tab'
+```
+
+**Using a custom stopword list:**
+
+```python
+from swachhdata.text import StopWordsRecast
+
+custom_words = ['the', 'a', 'an']
+rec = StopWordsRecast(package='custom', stopwords=custom_words)
+rec.setup_recast('The cat sat on an old mat')
+# 'cat sat on old mat'
+```
+
+<Note>
+  The `'gensim'` package option is listed in the source but requires Gensim to be installed separately. NLTK's stopword corpus is downloaded automatically on first use.
+</Note>
+
+---
+
+## ShortWordsRecast
+
+`ShortWordsRecast` removes every word whose character count is **less than or equal to** `min_length`. The default value of `3` removes words of three characters or fewer (e.g., "a", "at", "the", "can").
+
+### Parameters
+
+<ParamField path="min_length" type="int" default="3">
+  Minimum word length threshold (must be greater than 0). Words with `len(word) <= min_length` are removed.
+</ParamField>
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+### Example
+
+```python
+from swachhdata.text import ShortWordsRecast
+
+text = 'You can have a look at our catalogue in the services tab'
+rec = ShortWordsRecast(min_length=3)
+rec.setup(text)
+rec.recast()
+# 'have look catalogue services'
+
+# Combined call
+rec.setup_recast(text)
+# 'have look catalogue services'
+```
+
+<Tip>
+  `ShortWordsRecast` is a useful complement to `StopWordsRecast`. Run stopword removal first to eliminate common function words, then use `ShortWordsRecast` to catch any remaining short tokens that slipped through.
+</Tip>

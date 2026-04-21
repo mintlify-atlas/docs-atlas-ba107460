@@ -1,0 +1,101 @@
+---
+title: "ImageReader and image_split reference"
+description: "Load labeled or unlabeled image directories into NumPy arrays with ImageReader. Split image datasets into balanced train/test sets with image_split."
+---
+
+`ImageReader` and `image_split` work together to prepare local image datasets for machine learning. Use `ImageReader` to load images from disk into NumPy arrays — with optional label inference from subdirectory names — then use `image_split` to divide the dataset into train and test subsets while preserving class balance.
+
+## ImageReader
+
+`ImageReader` reads images from a local directory into NumPy arrays. It supports both flat directories (unlabeled) and directories where each subdirectory is a class label.
+
+### Constructor parameters
+
+<ParamField path="image_size" type="tuple" default="(256, 256)">
+  Target `(width, height)` in pixels. All images are resized to this size.
+</ParamField>
+
+<ParamField path="color_mode" type="string" default="rgb">
+  Color space for loading images. Accepts `'rgb'` or `'grayscale'`. Defaults to `'rgb'` for unrecognized values.
+</ParamField>
+
+<ParamField path="interpolation" type="int" default="cv2.INTER_AREA">
+  OpenCV interpolation flag used when resizing images. Defaults to `cv2.INTER_AREA`, which is recommended for downsampling.
+</ParamField>
+
+### Method: `read(directory, name, labeled=False)`
+
+Reads images from `directory` and stores the resulting array as an attribute on the reader instance.
+
+<ParamField path="directory" type="string" required>
+  Path to the directory containing images.
+</ParamField>
+
+<ParamField path="name" type="string" required>
+  Attribute name under which the image array is stored on the instance. For example, `name='train'` makes images accessible as `reader.train`.
+</ParamField>
+
+<ParamField path="labeled" type="boolean" default="false">
+  When `True`, the directory is expected to contain one subdirectory per class. Labels are inferred from subdirectory names and stored as `{name}_labels_` on the instance.
+</ParamField>
+
+### Example
+
+```python
+from swachhdata.image import ImageReader
+
+reader = ImageReader(image_size=(128, 128), color_mode='rgb')
+
+# Unlabeled directory (flat list of images)
+reader.read('/path/to/images', name='train')
+print(reader.train.shape)  # (n_images, 128, 128, 3)
+
+# Labeled directory (subdirectory per class)
+reader.read('/path/to/labeled_images', name='train', labeled=True)
+print(reader.train.shape)        # (n_images, 128, 128, 3)
+print(reader.train_labels_)      # list of label strings
+```
+
+---
+
+## image_split
+
+`image_split` splits a set of images and their labels into two subsets (typically train and test) while preserving class balance across categories.
+
+### Parameters
+
+<ParamField path="images" type="numpy.array" required>
+  Array of images to split, with shape `(n_images, height, width, channels)`.
+</ParamField>
+
+<ParamField path="labels" type="list" required>
+  List of label strings corresponding to each image in `images`.
+</ParamField>
+
+<ParamField path="split_size" type="float" default="0.5">
+  Fraction of images to assign to the first (larger) set. When `split_size >= 0.5`, the first returned set is the larger one.
+</ParamField>
+
+<ParamField path="random_state" type="int" default="None">
+  Seed for the random number generator. Set this for reproducible splits.
+</ParamField>
+
+### Returns
+
+`(image1, image2, label1, label2)` — two image arrays and their corresponding label lists. When `split_size >= 0.5`, `image1` is the larger set (train) and `image2` is the smaller set (test).
+
+### Example
+
+```python
+from swachhdata.image import image_split
+
+train, test, train_labels, test_labels = image_split(
+    images, labels,
+    split_size=0.3,
+    random_state=123
+)
+```
+
+<Note>
+  The split is performed per category to maintain class balance. When `split_size=0.3`, 30% of each category's images go to the smaller set and 70% go to the larger set, returned as `(train, test, train_label, test_label)` where `train > test`.
+</Note>

@@ -1,0 +1,63 @@
+---
+title: "Fetch ImageNet images with ImageNet class"
+description: "Use Swachhdata's ImageNet class to download images and labels from ImageNet by WordNet synset ID. Images are resized and returned as NumPy arrays."
+---
+
+The `ImageNet` class fetches images and category labels from [ImageNet](https://www.image-net.org/) by WordNet synset ID. Pass a dictionary of `{category_name: wnid}` pairs to `fetch()`, and receive a NumPy array of images resized to your target shape alongside a matching list of label strings.
+
+## ImageNet
+
+<Warning>
+  `ImageNet` requires network access. The ImageNet API at `image-net.org` must be reachable from your environment.
+</Warning>
+
+### Constructor parameters
+
+<ParamField path="img_shape" type="tuple" required>
+  Target shape for each image as `(rows, cols, colors)`. All fetched images are resized to this shape.
+</ParamField>
+
+<ParamField path="total_img" type="int" default="None">
+  Total number of images to fetch across all categories. Images are distributed evenly per category. Provide either `total_img` or `img_per_cat`, not both.
+</ParamField>
+
+<ParamField path="img_per_cat" type="int" default="None">
+  Number of images to fetch per category. Use this as an alternative to `total_img`.
+</ParamField>
+
+<ParamField path="verbose" type="int" default="0">
+  Verbosity level. `1` shows a progress bar, `0` suppresses output, `-1` also suppresses output but keeps the progress bar closed after completion.
+</ParamField>
+
+<Note>
+  You must provide either `total_img` or `img_per_cat`. If `total_img` is provided, images are distributed evenly across all categories in `INdict`.
+</Note>
+
+### Attributes
+
+| Attribute | Type | Description |
+|---|---|---|
+| `images_` | `numpy.array` | Array of fetched images with shape `(total_img, rows, cols, colors)` |
+| `labels_` | `list` | Category label string for each image, in the same order as `images_` |
+
+### Methods
+
+#### `fetch(INdict)`
+
+Fetches images from ImageNet for each category in the input dictionary.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `INdict` | `dict` | Dictionary mapping `category_name` (str) to `wnid` (str), e.g. `{'Automobile': 'n02814533'}` |
+
+**Returns:** `(images, labels)` — a NumPy array of images and a list of label strings.
+
+### Example
+
+```python
+from swachhdata.image import ImageNet
+
+indt = {'Automobile': 'n02814533'}
+imgnet = ImageNet(img_shape=(32, 32, 3), total_img=100, verbose=1)
+images, labels = imgnet.fetch(indt)
+```

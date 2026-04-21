@@ -1,0 +1,127 @@
+---
+title: "Emoji handling with EmojiRecast"
+description: "Remove, replace with text descriptions, or extract emojis from text using EmojiRecast. Supports all Unicode emoji via the emoji library."
+---
+
+`EmojiRecast` processes emoji characters in text using the [`emoji`](https://pypi.org/project/emoji/) library, which covers all Unicode emoji defined in the `EMOJI_DATA` registry. Depending on the `process` mode, emojis can be silently removed, replaced with their text names (e.g., `😊` → `smiling_face_with_smiling_eyes`), or extracted into a separate list.
+
+## Parameters
+
+<ParamField path="process" type="string" default="remove">
+  Controls what is done with matched emojis. Accepted values: `'remove'`, `'replace'`, `'extract'`, `'extract_remove'`, `'extract_replace'`.
+</ParamField>
+
+<ParamField path="space_out" type="boolean" default="false">
+  When `True`, a space is inserted before each emoji prior to processing. This prevents emoji characters that are adjacent to words from merging with surrounding tokens after removal or replacement.
+</ParamField>
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+## Attributes
+
+| Attribute | Type | Description |
+|---|---|---|
+| `emojis` | list | Emojis extracted during the last `recast()` call. Populated when `process` includes `'extract'`. |
+
+## Examples
+
+<Tabs>
+  <Tab title="remove">
+    ```python
+    from swachhdata.text import EmojiRecast
+
+    text = 'Thanks a lot for your wishes! 😊'
+    rec = EmojiRecast(process='remove')
+    rec.setup(text)
+    rec.recast()
+    # 'Thanks a lot for your wishes!'
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'Thanks a lot for your wishes!'
+    ```
+  </Tab>
+  <Tab title="replace">
+    ```python
+    from swachhdata.text import EmojiRecast
+
+    text = 'Thanks a lot for your wishes! 😊'
+    rec = EmojiRecast(process='replace')
+    rec.setup(text)
+    rec.recast()
+    # 'Thanks a lot for your wishes! smiling_face_with_smiling_eyes '
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'Thanks a lot for your wishes! smiling_face_with_smiling_eyes '
+    ```
+
+    <Note>
+      The text name is derived from the emoji's Unicode CLDR short name, with spaces replaced by underscores. Delimiters are stripped so the name appears inline.
+    </Note>
+  </Tab>
+  <Tab title="extract">
+    ```python
+    from swachhdata.text import EmojiRecast
+
+    text = 'Thanks a lot for your wishes! 😊'
+    rec = EmojiRecast(process='extract')
+    rec.setup(text)
+    rec.recast()
+    # ['😊']
+
+    # Combined call
+    rec.setup_recast(text)
+    # ['😊']
+    ```
+  </Tab>
+  <Tab title="extract_remove">
+    ```python
+    from swachhdata.text import EmojiRecast
+
+    text = 'Thanks a lot for your wishes! 😊'
+    rec = EmojiRecast(process='extract_remove')
+    rec.setup(text)
+    rec.recast()
+    # 'Thanks a lot for your wishes!'
+    # ['😊']
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'Thanks a lot for your wishes!'
+    # ['😊']
+    ```
+  </Tab>
+  <Tab title="extract_replace">
+    ```python
+    from swachhdata.text import EmojiRecast
+
+    text = 'Thanks a lot for your wishes! 😊'
+    rec = EmojiRecast(process='extract_replace')
+    rec.setup(text)
+    rec.recast()
+    # 'Thanks a lot for your wishes! smiling_face_with_smiling_eyes'
+    # ['😊']
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'Thanks a lot for your wishes! smiling_face_with_smiling_eyes'
+    # ['😊']
+    ```
+  </Tab>
+</Tabs>
+
+## Using `space_out`
+
+When an emoji is adjacent to a word with no space between them (e.g., `"great!😊"`), removing the emoji without inserting a space first can leave words joined together. Setting `space_out=True` inserts a space before each emoji before any processing is applied, ensuring the surrounding words remain correctly tokenised.
+
+```python
+from swachhdata.text import EmojiRecast
+
+text = 'great!😊feeling good'
+rec = EmojiRecast(process='remove', space_out=True)
+rec.setup_recast(text)
+# 'great! feeling good'
+```

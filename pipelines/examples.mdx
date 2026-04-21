@@ -1,0 +1,94 @@
+---
+title: "Pipeline examples for common NLP tasks"
+description: "Ready-to-use Swachhdata pipeline recipes for social media cleaning, customer review preprocessing, and minimal text normalization workflows."
+---
+
+Different text sources require different preprocessing strategies. Social media posts contain mentions, hashtags, and emojis that are noise for most models. Customer reviews often have contractions, numbers, and HTML fragments. Minimal pipelines work well when you only need light normalization before feeding text to a model that handles most preprocessing internally. The examples below cover these common scenarios.
+
+## Recipes
+
+<Tabs>
+  <Tab title="Social media text">
+    Removes URLs, HTML, escape sequences, mentions, hashtags, and emojis before normalizing case and punctuation. Suitable for Twitter/X, Instagram, and similar short-form content.
+
+    ```python
+    import swachhdata.text as sdt
+
+    # Clean social media posts: remove URLs, mentions, hashtags, emojis
+    social_pipeline = sdt.urlRecast(process='remove') + \
+                      sdt.htmlRecast() + \
+                      sdt.EscapeSequencesRecast() + \
+                      sdt.MentionsRecast(process='remove') + \
+                      sdt.HashtagsRecast(process='remove') + \
+                      sdt.EmojiRecast(process='remove') + \
+                      sdt.ContractionsRecast() + \
+                      sdt.CaseRecast(process='lower') + \
+                      sdt.PunctuationsRecast() + \
+                      sdt.StopWordsRecast(package='nltk')
+
+    text = "Just saw @elonmusk tweet about #AI 🚀 Check: www.example.com"
+    social_pipeline.setup(text)
+    result = social_pipeline.recast()
+    ```
+  </Tab>
+  <Tab title="Customer reviews / NLP preprocessing">
+    Prepares text for sentiment analysis or topic modeling by expanding contractions, normalizing case, removing numbers and non-alphabetic characters, stripping stop words and short words, and lemmatizing.
+
+    ```python
+    import swachhdata.text as sdt
+
+    # Prepare text for sentiment analysis or topic modeling
+    nlp_pipeline = sdt.htmlRecast() + \
+                   sdt.EscapeSequencesRecast() + \
+                   sdt.ContractionsRecast() + \
+                   sdt.CaseRecast(process='lower') + \
+                   sdt.NumbersRecast(process='remove') + \
+                   sdt.AlphabetRecast(process='all') + \
+                   sdt.PunctuationsRecast() + \
+                   sdt.StopWordsRecast(package='nltk') + \
+                   sdt.ShortWordsRecast(min_length=3) + \
+                   sdt.LemmatizationRecast()
+
+    text = "The product's quality isn't great. I paid $49.99 but it's broken!"
+    nlp_pipeline.setup(text)
+    result = nlp_pipeline.recast()
+    ```
+  </Tab>
+  <Tab title="Minimal cleaning">
+    A lightweight pipeline for basic normalization when the downstream model or task only needs escape sequences resolved, contractions expanded, case lowered, and punctuation stripped.
+
+    ```python
+    import swachhdata.text as sdt
+
+    # Lightweight pipeline for basic normalization
+    minimal_pipeline = sdt.EscapeSequencesRecast() + \
+                       sdt.ContractionsRecast() + \
+                       sdt.CaseRecast(process='lower') + \
+                       sdt.PunctuationsRecast()
+
+    text = "It's\na great\tday!"
+    minimal_pipeline.setup(text)
+    result = minimal_pipeline.recast()
+    # "its a great day"
+    ```
+  </Tab>
+</Tabs>
+
+## Reusing pipelines
+
+A pipeline definition is just a Python object. Once built, you can call `setup()` and `recast()` on it as many times as you like with different inputs — no need to reconstruct it.
+
+```python
+texts = [
+    "Great product! 😊 www.store.com",
+    "Terrible experience @company #fail",
+    "<b>HTML content</b> here"
+]
+
+pipeline.setup(texts)
+results = pipeline.recast()
+```
+
+<Tip>
+Save your pipeline definition in a function or module to reuse it across scripts and notebooks.
+</Tip>

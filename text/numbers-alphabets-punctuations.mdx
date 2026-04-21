@@ -1,0 +1,212 @@
+---
+title: "Numbers, alphabets, and punctuations"
+description: "Remove, replace, or extract numbers with NumbersRecast; keep only alphabetic characters with AlphabetRecast; and strip punctuation with PunctuationsRecast."
+---
+
+These three classes handle character-level cleaning. `NumbersRecast` targets numeric tokens and can convert them to words via `num2words`. `AlphabetRecast` removes non-alphabetic characters in various combinations, including accented characters and non-ASCII symbols. `PunctuationsRecast` strips all standard punctuation marks from text.
+
+---
+
+## NumbersRecast
+
+`NumbersRecast` processes numeric content in text. When `process='replace'`, numbers are converted to their English word equivalents using the `num2words` library.
+
+**Supported number formats:**
+
+- Plain integers: `1234567`
+- Comma-separated: `1,234,567` or `12,34,567` — use `seperator=','`
+- Decimal notation: `123.4567` — use `seperator='.'` if not a decimal
+
+### Parameters
+
+<ParamField path="process" type="string" default="remove">
+  Controls what is done with matched numbers. Accepted values: `'remove'`, `'replace'`, `'extract'`, `'extract_remove'`, `'extract_replace'`.
+</ParamField>
+
+<ParamField path="seperator" type="string" default="None">
+  Separator character used within numbers. Pass `','` to strip commas before processing (e.g., `1,234,567` → `1234567`), or `'.'` to strip periods. Note: the parameter name uses the spelling `seperator` (not `separator`).
+</ParamField>
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+### Attributes
+
+| Attribute | Type | Description |
+|---|---|---|
+| `numbers` | list | Numbers extracted during the last `recast()` call. Populated when `process` includes `'extract'`. |
+
+### Examples
+
+<Tabs>
+  <Tab title="remove">
+    ```python
+    from swachhdata.text import NumbersRecast
+
+    text = 'The sales turnover of quarter 1 this year was $ 123456'
+    rec = NumbersRecast(process='remove')
+    rec.setup(text)
+    rec.recast()
+    # 'The sales turnover of quarter  this year was $ '
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'The sales turnover of quarter  this year was $ '
+    ```
+  </Tab>
+  <Tab title="replace">
+    ```python
+    from swachhdata.text import NumbersRecast
+
+    text = 'The sales turnover of quarter 1 this year was $ 123456'
+    rec = NumbersRecast(process='replace')
+    rec.setup(text)
+    rec.recast()
+    # 'The sales turnover of quarter one this year was $ one hundred and twenty-three thousand, four hundred and fifty-six'
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'The sales turnover of quarter one this year was $ one hundred and twenty-three thousand, four hundred and fifty-six'
+    ```
+  </Tab>
+  <Tab title="extract">
+    ```python
+    from swachhdata.text import NumbersRecast
+
+    text = 'The sales turnover of quarter 1 this year was $ 123456'
+    rec = NumbersRecast(process='extract')
+    rec.setup(text)
+    rec.recast()
+    # ['1', '123456']
+
+    # Combined call
+    rec.setup_recast(text)
+    # ['1', '123456']
+    ```
+  </Tab>
+  <Tab title="extract_remove">
+    ```python
+    from swachhdata.text import NumbersRecast
+
+    text = 'The sales turnover of quarter 1 this year was $ 123456'
+    rec = NumbersRecast(process='extract_remove')
+    rec.setup(text)
+    rec.recast()
+    # 'The sales turnover of quarter  this year was $ '
+    # ['1', '123456']
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'The sales turnover of quarter  this year was $ '
+    # ['1', '123456']
+    ```
+  </Tab>
+  <Tab title="extract_replace">
+    ```python
+    from swachhdata.text import NumbersRecast
+
+    text = 'The sales turnover of quarter 1 this year was $ 123456'
+    rec = NumbersRecast(process='extract_replace')
+    rec.setup(text)
+    rec.recast()
+    # 'The sales turnover of quarter one this year was $ one hundred and twenty-three thousand, four hundred and fifty-six'
+    # ['1', '123456']
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'The sales turnover of quarter one this year was $ one hundred and twenty-three thousand, four hundred and fifty-six'
+    # ['1', '123456']
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## AlphabetRecast
+
+`AlphabetRecast` cleans text by removing non-alphabetic content. It supports four distinct processing strategies, which can be applied individually as a string or chained together as a list.
+
+### Process modes
+
+| `process` value | Behaviour |
+|---|---|
+| `'all'` | Removes accented characters, non-ASCII characters, and everything that is not `a-zA-Z`. |
+| `'keep_alpha'` | Keeps only ASCII alphabetic characters `a-zA-Z`; replaces everything else with a space. |
+| `'rem_non_ascii'` | Removes characters outside the ASCII range (U+0000–U+007F). |
+| `'rem_acc_char'` | Removes accented characters by normalising to NFKD form and encoding to ASCII. |
+
+### Parameters
+
+<ParamField path="process" type="string or list" default="all">
+  Processing strategy. Pass a single string for one mode, or a list to apply multiple modes in sequence (e.g., `['rem_acc_char', 'keep_alpha']`).
+</ParamField>
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+### Examples
+
+```python
+from swachhdata.text import AlphabetRecast
+
+text = 'It was past lunch time so the 3 of us dropped by The Main Street Café ☕️ for a late lunch 🍛'
+
+# process='all' (default) — removes accented chars, non-ASCII, and non-alphabetic
+rec = AlphabetRecast()
+rec.setup(text)
+rec.recast()
+# 'It was past lunch time so the   of us dropped by The Main Street Cafe  for a late lunch '
+
+# Combined call
+rec.setup_recast(text)
+# 'It was past lunch time so the   of us dropped by The Main Street Cafe  for a late lunch '
+```
+
+**Chaining multiple modes:**
+
+```python
+from swachhdata.text import AlphabetRecast
+
+text = 'Héllo wörld! 123'
+rec = AlphabetRecast(process=['rem_acc_char', 'keep_alpha'])
+rec.setup_recast(text)
+# 'Hello world  '
+```
+
+<Note>
+  When `process` is a list, the modes are applied in order. Each mode transforms the output of the previous one.
+</Note>
+
+---
+
+## PunctuationsRecast
+
+`PunctuationsRecast` removes all standard punctuation characters from text. It uses Python's `string.punctuation` set, which includes `` !"#$%&'()*+,-./:;<=>?@[\]^_`{|}~ ``.
+
+### Parameters
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+### Example
+
+```python
+from swachhdata.text import PunctuationsRecast
+
+text = 'Have you fed that dog? I told you, "Don\'t feed that dog!"'
+rec = PunctuationsRecast()
+rec.setup(text)
+rec.recast()
+# 'Have you fed that dog I told you Don t feed that dog'
+
+# Combined call
+rec.setup_recast(text)
+# 'Have you fed that dog I told you Don t feed that dog'
+```
+
+<Warning>
+  Apostrophes within contractions (e.g., `"Don't"`) are treated as punctuation and removed, splitting the token into parts. Apply `ContractionsRecast` before `PunctuationsRecast` if you want contractions expanded cleanly first.
+</Warning>

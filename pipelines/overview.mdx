@@ -1,0 +1,87 @@
+---
+title: "Pipelines: multi-step text preprocessing"
+description: "Learn how Swachhdata pipelines chain multiple Recast classes together using the + operator for composable, reusable text preprocessing workflows."
+---
+
+A `Pipeline` in Swachhdata is an ordered sequence of Recast steps that processes text end-to-end in a single call. Instead of calling `setup_recast()` on each Recast class individually, you compose them once and run the entire sequence as a unit. Pipelines accept the same input types as individual Recast classes and produce clean, processed output with a single progress bar tracking the whole run.
+
+## How pipelines work
+
+Every Recast class in `swachhdata.text` inherits from `BaseTextRecast`, which implements `__add__`. Using the `+` operator on any two Recast objects (or a Recast object and an existing `Pipeline`) returns a new `Pipeline` whose `chain` list holds the steps in order.
+
+```python
+import swachhdata.text as sdt
+
+# Each + call returns a Pipeline; chaining builds the full sequence
+pipeline = sdt.htmlRecast() + sdt.EscapeSequencesRecast() + sdt.CaseRecast(process='lower')
+```
+
+The `Pipeline` class itself also implements `__add__`, so you can extend an existing pipeline by adding more steps to it.
+
+### Adding steps
+
+```python
+# Extend an existing pipeline with one more step
+pipeline = pipeline + sdt.PunctuationsRecast()
+```
+
+### Removing steps
+
+Use the `-` operator to drop a step from an existing pipeline. The step must be the **same object reference** that was used when building the pipeline.
+
+```python
+case_step = sdt.CaseRecast(process='lower')
+pipeline = sdt.htmlRecast() + sdt.EscapeSequencesRecast() + case_step
+
+# Remove the case step
+pipeline = pipeline - case_step
+```
+
+### Inspecting the chain
+
+`Pipeline.chain` is a plain Python list of Recast objects in execution order.
+
+```python
+print(pipeline.chain)       # [<htmlRecast>, <EscapeSequencesRecast>, ...]
+print(len(pipeline.chain))  # number of steps
+```
+
+## The Pipeline API
+
+| Method | Description |
+|--------|-------------|
+| `pipeline.setup(text)` | Load the input data into the pipeline. |
+| `pipeline.recast()` | Run all steps in sequence and return the processed result. |
+| `pipeline.setup_recast(text)` | Convenience method combining `setup()` and `recast()` in one call. |
+
+```python
+# Option A: separate setup and recast
+pipeline.setup(text)
+clean_text = pipeline.recast()
+
+# Option B: combined
+clean_text = pipeline.setup_recast(text)
+```
+
+## Supported input types
+
+Pipelines accept the same data types as individual Recast classes:
+
+- `str` — a single string
+- `list` of strings
+- `pandas.Series`
+- `pandas.DataFrame`
+- `numpy.ndarray`
+
+<Tip>
+Pipelines suppress the progress bar for each individual step and display a single pipeline-level progress bar instead, showing the name of the currently executing step.
+</Tip>
+
+<CardGroup cols={2}>
+  <Card title="Building pipelines" icon="wrench" href="/pipelines/building-pipelines">
+    Step-by-step guide to constructing, modifying, and running pipelines.
+  </Card>
+  <Card title="Pipeline examples" icon="flask" href="/pipelines/examples">
+    Ready-to-use pipeline recipes for social media, reviews, and NLP tasks.
+  </Card>
+</CardGroup>

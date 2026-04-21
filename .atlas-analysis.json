@@ -1,0 +1,92 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Swachhdata",
+  "projectDescription": "An open-source Python library for cleaning and transforming text data through composable pipeline operations.",
+  "theme": "palm",
+  "primaryColor": "#5d6c75",
+  "lightColor": "#b5bec1",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Text Cleaning",
+            "pages": [
+              "text/overview",
+              "text/url-html",
+              "text/mentions-hashtags",
+              "text/case-contractions",
+              "text/stopwords-shortwords",
+              "text/numbers-alphabets-punctuations",
+              "text/emoji",
+              "text/stemming-lemmatization-tokenisation"
+            ]
+          },
+          {
+            "group": "Pipelines",
+            "pages": [
+              "pipelines/overview",
+              "pipelines/building-pipelines",
+              "pipelines/examples"
+            ]
+          },
+          {
+            "group": "Image Utilities",
+            "pages": [
+              "image/overview",
+              "image/imagenet",
+              "image/image-reader"
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": [
+              "supported-data-types",
+              "changelog",
+              "contributing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "16 composable text Recast classes for cleaning and transforming text data",
+    "Chainable pipeline system using the + operator for multi-step preprocessing",
+    "Flexible input support for strings, lists, Pandas DataFrames/Series, and NumPy arrays",
+    "Multiple NLP backend engines (NLTK, SpaCy, Gensim) for stemming, lemmatization, and tokenisation",
+    "URL, HTML, emoji, hashtag, mention, number, punctuation, and stopword processing",
+    "Image utilities including ImageNet fetcher and image reader with label support"
+  ],
+  "publicApiSurface": [
+    "swachhdata.text.urlRecast",
+    "swachhdata.text.htmlRecast",
+    "swachhdata.text.EscapeSequencesRecast",
+    "swachhdata.text.MentionsRecast",
+    "swachhdata.text.ContractionsRecast",
+    "swachhdata.text.CaseRecast",
+    "swachhdata.text.EmojiRecast",
+    "swachhdata.text.HashtagsRecast",
+    "swachhdata.text.ShortWordsRecast",
+    "swachhdata.text.StopWordsRecast",
+    "swachhdata.text.NumbersRecast",
+    "swachhdata.text.AlphabetRecast",
+    "swachhdata.text.PunctuationsRecast",
+    "swachhdata.text.StemmingRecast",
+    "swachhdata.text.LemmatizationRecast",
+    "swachhdata.text.TokenisationRecast",
+    "swachhdata.image.ImageNet",
+    "swachhdata.image.ImageReader",
+    "swachhdata.image.image_split"
+  ]
+}

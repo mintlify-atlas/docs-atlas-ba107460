@@ -1,0 +1,31 @@
+---
+title: "Image utilities: ImageNet, ImageReader, image_split"
+description: "Swachhdata's image module lets you fetch labeled ImageNet datasets, load local image directories into NumPy arrays, and split data into train/test sets."
+---
+
+The `swachhdata.image` module provides tools for acquiring and preparing image data. You can download images directly from ImageNet by synset ID, load images from local directories into NumPy arrays, and split datasets into train/test sets while preserving class balance.
+
+## Public API
+
+| Name | Type | Description |
+|---|---|---|
+| `ImageNet` | class | Fetches images and labels from ImageNet given a dictionary of `{category: wnid}` pairs |
+| `ImageReader` | class | Reads images from a local directory into NumPy arrays |
+| `image_split` | function | Splits images and labels into train/test sets by category |
+
+## Import
+
+```python
+from swachhdata.image import ImageNet, ImageReader, image_split
+```
+
+## Explore the classes
+
+<CardGroup cols={2}>
+  <Card title="ImageNet" icon="cloud-arrow-down" href="/image/imagenet">
+    Download images and labels from ImageNet by WordNet synset ID.
+  </Card>
+  <Card title="ImageReader and image_split" icon="folder-open" href="/image/image-reader">
+    Load local images into NumPy arrays and split datasets into train/test sets.
+  </Card>
+</CardGroup>

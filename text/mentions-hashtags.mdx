@@ -1,0 +1,180 @@
+---
+title: "MentionsRecast and HashtagsRecast reference"
+description: "Remove or extract @mentions and #hashtags from social media text. MentionsRecast and HashtagsRecast support remove, extract, and extract_remove modes."
+---
+
+`MentionsRecast` and `HashtagsRecast` clean social media–style annotations from text. Both classes support three process modes — remove, extract, or extract and remove — and store extracted values as an instance attribute after processing.
+
+---
+
+## MentionsRecast
+
+`MentionsRecast` identifies and processes `@mention` tokens. The underlying regex matches mentions in the formats commonly found on social platforms.
+
+**Supported mention formats:**
+
+- `@jon_doe`
+- `@123jon_doe`
+- `@jon_doe123`
+- `@jondoe`
+- `@jon.doe`
+- `@jon:doe`
+- `@jon-doe`
+
+### Parameters
+
+<ParamField path="process" type="string" default="remove">
+  Controls what is done with matched mentions. Accepted values: `'remove'`, `'extract'`, `'extract_remove'`.
+</ParamField>
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+### Attributes
+
+| Attribute | Type | Description |
+|---|---|---|
+| `get_regex_` | string | The regular expression being used internally. |
+| `mention_` | list of strings | Mentions extracted during the last `recast()` call. Populated when `process` is `'extract'` or `'extract_remove'`. |
+
+### Examples
+
+<Tabs>
+  <Tab title="remove">
+    ```python
+    from swachhdata.text import MentionsRecast
+
+    text = 'If you like the service we offer, post a review on google and tag us @jondoe'
+    rec = MentionsRecast(process='remove')
+    rec.setup(text)
+    rec.recast()
+    # 'If you like the service we offer, post a review on google and tag us'
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'If you like the service we offer, post a review on google and tag us'
+    ```
+  </Tab>
+  <Tab title="extract">
+    ```python
+    from swachhdata.text import MentionsRecast
+
+    text = 'If you like the service we offer, post a review on google and tag us @jondoe'
+    rec = MentionsRecast(process='extract')
+    rec.setup(text)
+    rec.recast()
+    # ['@jondoe']
+
+    # Combined call
+    rec.setup_recast(text)
+    # ['@jondoe']
+    ```
+  </Tab>
+  <Tab title="extract_remove">
+    ```python
+    from swachhdata.text import MentionsRecast
+
+    text = 'If you like the service we offer, post a review on google and tag us @jondoe'
+    rec = MentionsRecast(process='extract_remove')
+    rec.setup(text)
+    rec.recast()
+    # 'If you like the service we offer, post a review on google and tag us'
+    # ['@jondoe']
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'If you like the service we offer, post a review on google and tag us'
+    # ['@jondoe']
+    ```
+
+    <Note>
+      `'extract_remove'` returns a tuple: `(cleaned_text, mentions_list)`. The mentions are also stored in `rec.mentions`.
+    </Note>
+  </Tab>
+</Tabs>
+
+---
+
+## HashtagsRecast
+
+`HashtagsRecast` identifies and processes `#hashtag` tokens. It matches alphanumeric hashtags including those that start or contain numbers.
+
+**Supported hashtag formats:**
+
+- `#sample_website`
+- `#sample_website123`
+- `#123sample_website`
+
+### Parameters
+
+<ParamField path="process" type="string" default="remove">
+  Controls what is done with matched hashtags. Accepted values: `'remove'`, `'extract'`, `'extract_remove'`.
+</ParamField>
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+### Attributes
+
+| Attribute | Type | Description |
+|---|---|---|
+| `get_regex_` | string | The regular expression being used internally. |
+| `hashtags` | list of strings | Hashtags extracted during the last `recast()` call. Populated when `process` is `'extract'` or `'extract_remove'`. |
+
+### Examples
+
+<Tabs>
+  <Tab title="remove">
+    ```python
+    from swachhdata.text import HashtagsRecast
+
+    text = 'Post a photo with tag #samplephoto to win prizes'
+    rec = HashtagsRecast(process='remove')
+    rec.setup(text)
+    rec.recast()
+    # 'Post a photo with tag to win prizes'
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'Post a photo with tag to win prizes'
+    ```
+  </Tab>
+  <Tab title="extract">
+    ```python
+    from swachhdata.text import HashtagsRecast
+
+    text = 'Post a photo with tag #samplephoto to win prizes'
+    rec = HashtagsRecast(process='extract')
+    rec.setup(text)
+    rec.recast()
+    # ['#samplephoto']
+
+    # Combined call
+    rec.setup_recast(text)
+    # ['#samplephoto']
+    ```
+  </Tab>
+  <Tab title="extract_remove">
+    ```python
+    from swachhdata.text import HashtagsRecast
+
+    text = 'Post a photo with tag #samplephoto to win prizes'
+    rec = HashtagsRecast(process='extract_remove')
+    rec.setup(text)
+    rec.recast()
+    # 'Post a photo with tag to win prizes'
+    # ['#samplephoto']
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'Post a photo with tag to win prizes'
+    # ['#samplephoto']
+    ```
+
+    <Note>
+      `'extract_remove'` returns a tuple: `(cleaned_text, hashtags_list)`. The hashtags are also stored in `rec.hashtags`.
+    </Note>
+  </Tab>
+</Tabs>

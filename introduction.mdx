@@ -1,0 +1,95 @@
+---
+title: "Swachhdata: open-source Python text cleaning library"
+description: "Learn what Swachhdata is, what problems it solves, and how its Recast + Pipeline architecture makes text preprocessing simple and composable."
+---
+
+Swachhdata is an open-source Python library for cleaning and transforming raw text data. NLP workflows typically require many preprocessing steps — stripping HTML, expanding contractions, removing stopwords, lemmatizing tokens — and wiring them together by hand is tedious and error-prone. Swachhdata provides a consistent set of building blocks, called **Recast** classes, that you can use individually or chain into multi-step pipelines with a single `+` operator.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Text cleaning" icon="broom" href="/text/overview">
+    16 Recast classes covering the full NLP preprocessing pipeline — URLs, HTML, mentions, hashtags, emoji, contractions, stopwords, numbers, punctuations, and more.
+  </Card>
+  <Card title="Pipelines" icon="arrow-right-arrow-left" href="/pipelines/overview">
+    Chain any number of Recast classes with the `+` operator to build a reusable, multi-step preprocessing pipeline.
+  </Card>
+  <Card title="Multiple backends" icon="gears" href="/text/stemming-lemmatization-tokenisation">
+    Choose between NLTK, SpaCy, and Gensim for stemming, lemmatization, and tokenisation — swap backends without changing your pipeline structure.
+  </Card>
+  <Card title="Image utilities" icon="image" href="/image/overview">
+    Fetch ImageNet data and read images with `ImageNet`, `ImageReader`, and `image_split`.
+  </Card>
+</CardGroup>
+
+## Core concepts
+
+### Recast classes
+
+Each Recast class handles exactly one transformation. You configure it once at construction time, then call `setup()` followed by `recast()`.
+
+```python
+import swachhdata.text as sdt
+
+rec = sdt.urlRecast(process='remove')
+rec.setup("Visit us at www.example.com for details")
+result = rec.recast()
+# "Visit us at  for details"
+```
+
+The full set of Recast classes includes: `urlRecast`, `htmlRecast`, `EscapeSequencesRecast`, `MentionsRecast`, `ContractionsRecast`, `CaseRecast`, `EmojiRecast`, `HashtagsRecast`, `ShortWordsRecast`, `StopWordsRecast`, `NumbersRecast`, `AlphabetRecast`, `PunctuationsRecast`, `StemmingRecast`, `LemmatizationRecast`, and `TokenisationRecast`.
+
+### Pipeline
+
+Use the `+` operator to combine Recast classes into a pipeline. The pipeline applies each step in order on a single call to `recast()`.
+
+```python
+pipeline = sdt.htmlRecast() + sdt.ContractionsRecast() + sdt.CaseRecast(process='lower')
+pipeline.setup(text)
+clean = pipeline.recast()
+```
+
+### setup() + recast()
+
+Every Recast class and Pipeline follows the same two-step API:
+
+1. **`setup(text)`** — load the input data and convert it to an internal format
+2. **`recast()`** — apply the transformation and return the result
+
+You can combine both steps with **`setup_recast(text)`**, which is equivalent to calling `setup()` then `recast()` in sequence.
+
+### process parameter
+
+Many Recast classes accept a `process` parameter that controls what the class does with the matched content:
+
+| Value | Behavior |
+|-------|----------|
+| `'remove'` | Strip matched content from the text |
+| `'replace'` | Substitute matched content with a text representation |
+| `'extract'` | Return a list of matched items; leave text unchanged |
+| `'extract_remove'` | Return both the cleaned text and the extracted items |
+| `'extract_replace'` | Return both the replaced text and the extracted items |
+
+## Supported input types
+
+All Recast classes and pipelines automatically detect and handle the following input types:
+
+- `str` — a single string
+- `list` of `str` — a list of strings
+- `pandas.Series`
+- `pandas.DataFrame`
+- `numpy.ndarray`
+
+You do not need to convert your data before passing it in.
+
+## Image utilities
+
+The `swachhdata.image` module provides three utilities for working with image datasets:
+
+- **`ImageNet`** — fetch and organise ImageNet data
+- **`ImageReader`** — read images from disk into arrays
+- **`image_split`** — split an image dataset into train/test sets
+
+## License
+
+Swachhdata is released under the [MPL-2.0 license](https://github.com/swachhdata/swachhdata/blob/main/LICENSE.txt). You can use, modify, and distribute it freely in personal, academic, and commercial projects.

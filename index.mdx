@@ -1,97 +1,64 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Swachhdata: Python text cleaning made easy"
+description: "Swachhdata is an open-source Python library for cleaning and transforming text data through composable Recast classes and chainable pipelines."
 ---
 
-## Setting up
+Swachhdata provides a collection of composable text-cleaning classes — called **Recast** — that work on strings, lists, Pandas Series, DataFrames, and NumPy arrays. Chain them together with the `+` operator to build multi-step preprocessing pipelines in just a few lines of code.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install Swachhdata via pip and set up your environment in minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Build your first text-cleaning pipeline with a working example
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Text Cleaning API" icon="broom" href="/text/overview">
+    Explore all 16 Recast classes for URL, emoji, stopword, and more
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Pipelines" icon="arrow-right-arrow-left" href="/pipelines/overview">
+    Chain multiple Recast steps into a single reusable pipeline
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What Swachhdata does
 
-Everything you need to create world-class documentation.
+Swachhdata takes raw, noisy text and turns it into clean, analysis-ready data. Each Recast class handles one specific transformation — remove URLs, expand contractions, strip stopwords, lemmatize tokens, and more. Compose them freely to match your preprocessing needs.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={3}>
+  <Card title="Text cleaning" icon="text-slash" href="/text/overview">
+    16 ready-to-use Recast classes covering the full NLP preprocessing pipeline
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Multiple backends" icon="gears" href="/text/stemming-lemmatization-tokenisation">
+    Choose between NLTK, SpaCy, or Gensim for stemming, lemmatization, and tokenisation
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Flexible input" icon="table" href="/supported-data-types">
+    Works with strings, lists, Pandas DataFrames/Series, and NumPy arrays
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+## Get started in 3 steps
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Install the package">
+    ```bash
+    pip install swachhdata
+    ```
+  </Step>
+  <Step title="Import the text module">
+    ```python
+    import swachhdata.text as sdt
+    ```
+  </Step>
+  <Step title="Clean your text">
+    ```python
+    rec = sdt.urlRecast(process='remove')
+    rec.setup("Visit us at www.example.com for more info")
+    result = rec.recast()
+    # "Visit us at  for more info"
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  Ready for more? See the [Quickstart](/quickstart) guide to build a full multi-step pipeline.
+</Tip>

@@ -1,0 +1,119 @@
+---
+title: "Building and modifying pipelines"
+description: "Step-by-step guide to constructing Swachhdata pipelines with the + operator, adding and removing steps, and running them on different data types."
+---
+
+Swachhdata pipelines let you define a complete preprocessing workflow once and apply it repeatedly to any supported input. Each step is a standard Recast class instance, and the `+` operator wires them together into an ordered `Pipeline` object. This page walks through building, modifying, inspecting, and running pipelines.
+
+## Creating a pipeline
+
+<Steps>
+  <Step title="Import the text module">
+    Import `swachhdata.text` under the conventional alias `sdt`.
+
+    ```python
+    import swachhdata.text as sdt
+    ```
+  </Step>
+  <Step title="Create individual Recast instances">
+    Instantiate each Recast class with the options you need. Refer to each class's documentation for the available `process` values and other parameters.
+
+    ```python
+    html       = sdt.htmlRecast()
+    escapes    = sdt.EscapeSequencesRecast()
+    mentions   = sdt.MentionsRecast(process='remove')
+    contracts  = sdt.ContractionsRecast()
+    case       = sdt.CaseRecast(process='lower')
+    emoji      = sdt.EmojiRecast(process='replace', space_out=True)
+    hashtags   = sdt.HashtagsRecast(process='remove')
+    shorts     = sdt.ShortWordsRecast(min_length=3)
+    stops      = sdt.StopWordsRecast(package='nltk')
+    numbers    = sdt.NumbersRecast(process='replace', seperator=',')
+    alphabet   = sdt.AlphabetRecast(process='all')
+    punct      = sdt.PunctuationsRecast()
+    lemma      = sdt.LemmatizationRecast()
+    ```
+  </Step>
+  <Step title="Chain them with +">
+    Use the `+` operator to compose the steps into a `Pipeline`. The left-to-right order determines execution order.
+
+    ```python
+    pipeline = sdt.htmlRecast() + \
+               sdt.EscapeSequencesRecast() + \
+               sdt.MentionsRecast(process='remove') + \
+               sdt.ContractionsRecast() + \
+               sdt.CaseRecast(process='lower') + \
+               sdt.EmojiRecast(process='replace', space_out=True) + \
+               sdt.HashtagsRecast(process='remove') + \
+               sdt.ShortWordsRecast(min_length=3) + \
+               sdt.StopWordsRecast(package='nltk') + \
+               sdt.NumbersRecast(process='replace', seperator=',') + \
+               sdt.AlphabetRecast(process='all') + \
+               sdt.PunctuationsRecast() + \
+               sdt.LemmatizationRecast()
+    ```
+  </Step>
+  <Step title="Call setup() and recast()">
+    Load your input data with `setup()`, then call `recast()` to run the full pipeline. Or use the combined `setup_recast()` method.
+
+    ```python
+    pipeline.setup(text)
+    clean_text = pipeline.recast()
+
+    # or equivalently:
+    clean_text = pipeline.setup_recast(text)
+    ```
+  </Step>
+</Steps>
+
+## Removing a step
+
+Use the `-` operator to remove a step from an existing pipeline. Pass the **same object reference** that was used when building the pipeline — equality is checked by identity, not by class type.
+
+```python
+# Keep a reference to the step you may want to remove later
+emoji_step = sdt.EmojiRecast(process='replace', space_out=True)
+
+base_pipeline = sdt.htmlRecast() + \
+                sdt.EscapeSequencesRecast() + \
+                emoji_step + \
+                sdt.CaseRecast(process='lower')
+
+# Remove the emoji step
+pipeline = base_pipeline - emoji_step
+```
+
+<Note>
+If the object reference is not found in `pipeline.chain`, a `ValueError` is raised. Make sure you hold a reference to the original instance rather than creating a new one with the same arguments.
+</Note>
+
+## Inspecting a pipeline
+
+`Pipeline.chain` is an ordinary Python list you can inspect at any time.
+
+```python
+print(pipeline.chain)       # list of Recast objects in order
+print(len(pipeline.chain))  # number of steps
+```
+
+## Running on lists and DataFrames
+
+Pipelines accept the same input types as individual Recast classes: strings, lists of strings, `pandas.Series`, `pandas.DataFrame`, and `numpy.ndarray`.
+
+```python
+import pandas as pd
+
+# List of strings
+texts = ["Hello world #test", "Visit www.example.com today!"]
+pipeline.setup(texts)
+results = pipeline.recast()
+
+# pandas Series
+series = pd.Series(texts)
+pipeline.setup(series)
+results = pipeline.recast()
+```
+
+<Note>
+Pipeline steps run in the order they were chained. The output of each step becomes the input to the next.
+</Note>

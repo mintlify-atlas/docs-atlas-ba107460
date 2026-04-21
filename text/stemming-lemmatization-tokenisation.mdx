@@ -1,0 +1,177 @@
+---
+title: "Stemming, lemmatization, and tokenisation"
+description: "Reduce words to root forms with StemmingRecast and LemmatizationRecast, or split text into word/sentence tokens with TokenisationRecast using NLTK or SpaCy."
+---
+
+These three classes apply NLP transformations that operate on the internal structure of words and sentences. `StemmingRecast` strips suffixes to produce a word stem. `LemmatizationRecast` uses vocabulary and morphological analysis to reduce words to their dictionary base form (lemma). `TokenisationRecast` splits text into individual word or sentence tokens.
+
+---
+
+## StemmingRecast
+
+`StemmingRecast` applies algorithmic stemming to each word in the input text using NLTK's Porter or Snowball stemmer. Stemming is faster than lemmatization but produces truncated forms that may not be valid words.
+
+### Parameters
+
+<ParamField path="package" type="string" default="nltk">
+  The NLP backend to use. Accepted values: `'nltk'`, `'spacy'`. Currently both backends use NLTK's Porter and Snowball stemmers internally.
+</ParamField>
+
+<ParamField path="method" type="string" default="porter">
+  The stemming algorithm. Accepted values: `'porter'` (Porter Stemmer), `'snowball'` (Snowball Stemmer for English).
+</ParamField>
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+### Examples
+
+<Tabs>
+  <Tab title="porter">
+    ```python
+    from swachhdata.text import StemmingRecast
+
+    text = 'You can have a look at our catalogue at www.samplewebsite.com in the services tab'
+    rec = StemmingRecast(method='porter')
+    rec.setup(text)
+    rec.recast()
+    # 'you can have a look at our catalogu at www.samplewebsite.com in the servic tab'
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'you can have a look at our catalogu at www.samplewebsite.com in the servic tab'
+    ```
+  </Tab>
+  <Tab title="snowball">
+    ```python
+    from swachhdata.text import StemmingRecast
+
+    text = 'You can have a look at our catalogue at www.samplewebsite.com in the services tab'
+    rec = StemmingRecast(method='snowball')
+    rec.setup(text)
+    rec.recast()
+    # 'you can have a look at our catalogu at www.samplewebsite.com in the servic tab'
+
+    # Combined call
+    rec.setup_recast(text)
+    # 'you can have a look at our catalogu at www.samplewebsite.com in the servic tab'
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  Notice that `"catalogue"` → `"catalogu"` and `"services"` → `"servic"`. Stemming aggressively truncates suffixes and may produce non-dictionary forms. Use `LemmatizationRecast` when you need real dictionary words.
+</Note>
+
+---
+
+## LemmatizationRecast
+
+`LemmatizationRecast` reduces each word to its lemma — the canonical dictionary form — using part-of-speech tagging for accuracy. With the NLTK backend, `WordNetLemmatizer` is used together with POS tagging to select the correct lemma for each word. With the SpaCy backend, the model's built-in lemmatizer is applied.
+
+### Parameters
+
+<ParamField path="package" type="string" default="nltk">
+  The NLP backend to use. Accepted values: `'nltk'`, `'spacy'`.
+</ParamField>
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+<Warning>
+  The SpaCy backend loads the `en` model (loaded with `spacy.load('en', ...)`). Ensure the `en` SpaCy model is installed:
+
+  ```bash
+  python -m spacy download en
+  ```
+</Warning>
+
+### Example
+
+```python
+from swachhdata.text import LemmatizationRecast
+
+text = 'You can have a look at our catalogue at www.samplewebsite.com in the services tab'
+rec = LemmatizationRecast()
+rec.setup(text)
+rec.recast()
+# 'You can have a look at our catalogue at www.samplewebsite.com in the service tab'
+
+# Combined call
+rec.setup_recast(text)
+# 'You can have a look at our catalogue at www.samplewebsite.com in the service tab'
+```
+
+<Note>
+  `"services"` → `"service"`. Unlike stemming, lemmatization produces valid English words because it consults WordNet's vocabulary and uses POS context.
+</Note>
+
+---
+
+## TokenisationRecast
+
+`TokenisationRecast` splits text into a list of tokens. It supports two granularities: word-level tokenisation (splits into individual words and punctuation marks) and sentence-level tokenisation (splits into a list of sentences).
+
+### Parameters
+
+<ParamField path="package" type="string" default="nltk">
+  The NLP backend to use. Accepted values: `'nltk'`, `'spacy'`.
+</ParamField>
+
+<ParamField path="method" type="string" default="None">
+  The tokenisation granularity. Accepted values: `'word'`, `'sentence'`.
+</ParamField>
+
+<ParamField path="verbose" type="int" default="0">
+  Progress bar display. `0` = off, `1` = show and keep, `-1` = show and remove.
+</ParamField>
+
+<Warning>
+  When `package='spacy'`, the `en_core_web_sm` model must be installed:
+
+  ```bash
+  python -m spacy download en_core_web_sm
+  ```
+</Warning>
+
+### Examples
+
+<Tabs>
+  <Tab title="word tokenisation">
+    ```python
+    from swachhdata.text import TokenisationRecast
+
+    text = "Grabbing her umbrella, Kate raced out of the house. Confused by her sister's sudden change in mood, Jill stayed quiet."
+    rec = TokenisationRecast(package='nltk', method='word')
+    rec.setup(text)
+    rec.recast()
+    # ['Grabbing', 'her', 'umbrella', ',', 'Kate', 'raced', 'out', 'of', 'the', 'house',
+    #  '.', 'Confused', 'by', 'her', 'sister', ''', 's', 'sudden', 'change', 'in',
+    #  'mood', ',', 'Jill', 'stayed', 'quiet', '.']
+
+    # Combined call
+    rec.setup_recast(text)
+    ```
+
+    <Note>
+      NLTK's `word_tokenize` preserves punctuation as separate tokens and handles contractions by splitting them (e.g., `"sister's"` → `['sister', ''', 's']`).
+    </Note>
+  </Tab>
+  <Tab title="sentence tokenisation">
+    ```python
+    from swachhdata.text import TokenisationRecast
+
+    text = "Grabbing her umbrella, Kate raced out of the house. Confused by her sister's sudden change in mood, Jill stayed quiet."
+    rec = TokenisationRecast(package='nltk', method='sentence')
+    rec.setup(text)
+    rec.recast()
+    # ['Grabbing her umbrella, Kate raced out of the house.',
+    #  "Confused by her sister's sudden change in mood, Jill stayed quiet."]
+
+    # Combined call
+    rec.setup_recast(text)
+    ```
+  </Tab>
+</Tabs>

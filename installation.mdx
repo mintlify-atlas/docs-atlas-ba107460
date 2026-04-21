@@ -1,0 +1,74 @@
+---
+title: "Install Swachhdata and configure NLP backends"
+description: "Install Swachhdata via pip and set up optional NLP backends — NLTK, SpaCy, and Gensim — required for stemming, lemmatization, and tokenisation."
+---
+
+Swachhdata is available on PyPI. Install it with `pip` into any Python environment.
+
+## Install
+
+```bash
+pip install swachhdata
+```
+
+## Requirements
+
+Swachhdata installs the following dependencies automatically:
+
+| Package | Version |
+|---------|---------|
+| `beautifulsoup4` | 4.12.2 |
+| `contractions` | 0.1.73 |
+| `gensim` | 4.3.1 |
+| `lxml` | 4.9.2 |
+| `nltk` | 3.8.1 |
+| `num2words` | 0.5.12 |
+| `numpy` | 1.24.3 |
+| `opencv-python` | 4.7.0.72 |
+| `pandas` | 2.0.1 |
+| `regex` | 2023.5.5 |
+| `requests` | 2.30.0 |
+| `spacy` | 3.5.3 |
+| `tqdm` | 4.65.0 |
+
+## Backend setup
+
+Some Recast classes delegate to external NLP backends. Follow the steps below to set up the backends you need.
+
+<Note>
+  NLTK popular data is downloaded automatically when you first import `swachhdata.text`. You only need to run `nltk.download` manually if you want the full NLTK corpus.
+</Note>
+
+<Steps>
+  <Step title="NLTK">
+    NLTK is used by `StopWordsRecast`, `StemmingRecast`, `LemmatizationRecast`, and `TokenisationRecast` when `package='nltk'` (the default).
+
+    Swachhdata automatically downloads the NLTK popular data set on first import. To download the full corpus instead, run:
+
+    ```python
+    import nltk
+    nltk.download('all')
+    ```
+  </Step>
+  <Step title="SpaCy">
+    SpaCy is used by `StopWordsRecast` and `TokenisationRecast` when `package='spacy'`. `LemmatizationRecast` with SpaCy requires the `en` model, while `StopWordsRecast` and `TokenisationRecast` require `en_core_web_sm`:
+
+    ```bash
+    # For StopWordsRecast and TokenisationRecast
+    python -m spacy download en_core_web_sm
+
+    # For LemmatizationRecast
+    python -m spacy download en
+    ```
+  </Step>
+  <Step title="Gensim">
+    Gensim is installed automatically via pip. No extra setup is needed — it is ready to use with `StemmingRecast` when `package='gensim'`.
+  </Step>
+</Steps>
+
+## Verify installation
+
+```python
+import swachhdata
+print(swachhdata.__version__)  # 2.0.0
+```

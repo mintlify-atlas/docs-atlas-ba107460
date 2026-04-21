@@ -1,0 +1,78 @@
+---
+title: "Supported input types for Recast and Pipeline"
+description: "All Swachhdata Recast classes and pipelines accept strings, lists of strings, Pandas DataFrames, Pandas Series, and 1D NumPy arrays without manual conversion."
+---
+
+Swachhdata automatically detects and handles multiple input data types via the `BaseTextDatum` class, which converts all input to a normalized list of strings internally. This means you can pass your data in whichever format it already exists — no manual conversion required.
+
+## String
+
+```python
+import swachhdata.text as sdt
+
+text = "Hello world @user #example"
+rec = sdt.MentionsRecast(process='remove')
+result = rec.setup_recast(text)
+# Returns: string
+```
+
+## List of strings
+
+```python
+import swachhdata.text as sdt
+
+texts = ["Hello @alice", "Hi @bob"]
+rec = sdt.MentionsRecast(process='remove')
+result = rec.setup_recast(texts)
+# Returns: list of strings
+```
+
+## Pandas Series
+
+```python
+import pandas as pd
+import swachhdata.text as sdt
+
+series = pd.Series(["Hello @alice", "Hi @bob"])
+rec = sdt.MentionsRecast(process='remove')
+result = rec.setup_recast(series)
+# Returns: list of strings
+```
+
+## Pandas DataFrame (single text column)
+
+```python
+import pandas as pd
+import swachhdata.text as sdt
+
+df = pd.DataFrame({"text": ["Hello @alice", "Hi @bob"]})
+rec = sdt.MentionsRecast(process='remove')
+result = rec.setup_recast(df)
+```
+
+<Note>
+  DataFrames must contain exactly one column. Passing a multi-column DataFrame will raise a `ValueError`.
+</Note>
+
+## NumPy array
+
+```python
+import numpy as np
+import swachhdata.text as sdt
+
+arr = np.array(["Hello @alice", "Hi @bob"])
+rec = sdt.MentionsRecast(process='remove')
+result = rec.setup_recast(arr)
+```
+
+<Note>
+  NumPy arrays must be one-dimensional. A `ValueError` is raised if the array has more than one dimension.
+</Note>
+
+## Notes on input flexibility
+
+The same input flexibility applies to all Recast classes and to Pipelines.
+
+<Tip>
+  Check how many texts are in your input using the `ntext` property: `rec.ntext`
+</Tip>
